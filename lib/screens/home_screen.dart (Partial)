@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/task_provider.dart';
+import '../widgets/task_card.dart';
+import '../widgets/theme_toggle.dart';
+import 'add_task_screen.dart';
+
+class HomeScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Smart Tasks'),
+        actions: [ThemeToggle()],
+      ),
+      body: Consumer<TaskProvider>(
+        builder: (context, taskProvider, child) {
+          return Column(
+            children: [
+              _buildStatsCards(taskProvider),
+              Expanded(
+                child: DefaultTabController(
+                  length: 3,
+                  child: Column(
+                    children: [
+                      TabBar(
+                        tabs: [
+                          Tab(text: 'Pending'),
+                          Tab(text: 'Completed'),
+                          Tab(text: 'High Priority'),
+                        ],
+                      ),
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            _buildTaskList(taskProvider.pendingTasks),
+                            _buildTaskList(taskProvider.completedTasks),
+                            _buildTaskList(taskProvider.highPriorityTasks),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => AddTaskScreen()),
+        ),
+        child: Icon(Icons.add),
+      ),
+    );
+  }
+
+  Widget _buildStatsCards(TaskProvider taskProvider) {
+    return Container(
+      padding: EdgeInsets.all(16),
+      child: Row(
+        children: [
+          _buildStatCard(
+            'Total Tasks',
+            '${taskProvider.tasks.length}',
+            Colors.blue,
+          ),
+          _buildStatCard(
+            'Completed',
+            '${taskProvider.completedTasks.length}',
+            Colors.green,
+          ),
+          _buildStatCard(
+            'Pending',
+            '${taskProvider.pendingTasks.length}',
+            Colors.orange,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatCard(String label, String value, Color color) {
+    return Expanded(
+      child: Card(
+        child: Padding(
+          padding: EdgeInsets.all(12),
+          child: Column(
+            children: [
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+              SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey[600],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTaskList(List tasks) {
+    if (tasks.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.task_alt, size: 64, color: Colors.grey),
+            SizedBox(height: 16),
+            Text('No tasks yet', style: TextStyle(fontSize: 18, color: Colors.grey)),
+          ],
+        ),
+      );
+    }
+    return ListView.builder(
+      padding: EdgeInsets.all(16),
+      itemCount: tasks.length,
+      itemBuilder: (context, index) => TaskCard(task: tasks[index]),
+    );
+  }
+}
